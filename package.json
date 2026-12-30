@@ -1,7 +1,7 @@
 {
   "name": "tabby-neon-tabs",
-  "version": "0.1.1",
-  "description": "Neon effects for the active Tabby tab: comet, twin comets, rain, equalizer and a seven-segment clock, in rotation",
+  "version": "0.2.0",
+  "description": "Neon effects for the active Tabby tab: comet, twin comets, rain, equalizer, pixel runner, sword fight and a seven-segment clock, in rotation or just the one you like",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fqix/tabby-neon-tabs.git"
