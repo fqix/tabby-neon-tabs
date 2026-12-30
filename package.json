@@ -1,0 +1,14 @@
+{
+  "name": "tabby-neon-tabs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Neon effects for the active Tabby tab: comet, twin comets, rain, equalizer and a seven-segment clock, in rotation",
+  "keywords": ["tabby-plugin"],
+  "main": "index.js",
+  "files": ["*.js"],
+  "scripts": {
+    "install-local": "node scripts/install-local.js"
+  },
+  "author": "fengqi",
+  "license": "MIT"
+}
