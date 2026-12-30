@@ -1,6 +1,6 @@
 # tabby-neon-tabs
 
-Neon effects for the active [Tabby](https://tabby.sh) tab. By default the effect changes every 5 minutes and the color every 2.5 seconds, with the title in the same color.
+Neon effects for the active [Tabby](https://tabby.sh) tab. By default the effect changes every 5 minutes and the color on every lap, with the title in the same color. The busier the CPU, the faster the effects run, except for the clock.
 
 | Order | Effect |
 | --- | --- |
@@ -22,6 +22,8 @@ Settings → **Neon Tabs**. Changes apply immediately and are stored under `neon
 | `effects` | all `true` | Effects in the rotation: `comet` / `twins` / `rain` / `equalizer` / `clock` |
 | `effectMinutes` | `5` | Minutes each effect lasts |
 | `lapSeconds` | `2.5` | Seconds per lap; the color changes on every lap. Shorter laps use more CPU |
+| `followCpu` | `true` | Speed up with the CPU usage of the whole computer, between `lapSeconds` when idle and `fastLapSeconds` under full load; the clock keeps its speed |
+| `fastLapSeconds` | `1.8` | Seconds per lap under full CPU load, at least 1.5 |
 | `titleColor` | `true` | Color the title along with the effect |
 
 ## Install from source
@@ -37,5 +39,6 @@ Then restart Tabby. There are no dependencies, so `npm install` isn't needed.
 - `style.js`: the colors (`COLORS`) and the style
 - `effects.js`: the effects. Add new ones to `EFFECTS`, before `clock`, and give them a name in `settings.js`
 - `clock.js`: the seven-segment clock
+- `speed.js`: follows the CPU usage
 
 The effects have a fixed background, `#0d0b1a` (`BACKGROUND` in `effects.js`); change it along with the terminal color scheme.

@@ -49,11 +49,15 @@ function createDisplay () {
     return { layers: [svg, headLayer], cells, comet }
 }
 
+function isClockTurn (tab) {
+    const show = showAnimation(tab)
+    return !!show && show.effect.getComputedTiming().progress >= clockFrom
+}
+
 /** The active tab's title element, or null when it isn't the clock's turn. */
 function clockTitle () {
     const tab = document.querySelector('tab-header.active')
-    const show = tab && showAnimation(tab)
-    return show && show.effect.getComputedTiming().progress >= clockFrom ? tab.querySelector('.name') : null
+    return tab && isClockTurn(tab) ? tab.querySelector('.name') : null
 }
 
 /** Progress of the rotation at which the clock's turn starts; never while the clock is off. */
@@ -117,4 +121,4 @@ function tick () {
 /** The clock comes last, so it takes the last share of the rotation. */
 const setClock = names => { clockFrom = names.includes('clock') ? 1 - 1 / names.length : Infinity }
 
-module.exports = { startClock: tick, setClock }
+module.exports = { startClock: tick, setClock, isClockTurn }

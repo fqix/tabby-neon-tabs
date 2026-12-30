@@ -10,6 +10,9 @@ const DEFAULTS = {
     effectMinutes: 5,
     /** Seconds per lap, which is also how often the color changes. */
     lapSeconds: 2.5,
+    /** Run faster the busier the CPU is, except for the clock: from `lapSeconds` per lap when idle to `fastLapSeconds` under full load. */
+    followCpu: true,
+    fastLapSeconds: 1.8,
     /** Color the title along with the effect. */
     titleColor: true,
 }
@@ -24,11 +27,15 @@ const atLeast = (min, value, fallback) => Math.max(min, Number(value) || fallbac
 
 /** The saved settings as ready-to-use values; `names` lists the enabled effects in rotation order. */
 function readOptions (saved) {
+    const lapSeconds = atLeast(1, saved.lapSeconds, DEFAULTS.lapSeconds)
+    const fastLapSeconds = atLeast(1.5, saved.fastLapSeconds, DEFAULTS.fastLapSeconds)
     return {
         names: saved.enabled ? Object.keys(EFFECTS).filter(name => saved.effects[name]) : [],
         effectMinutes: atLeast(1, saved.effectMinutes, DEFAULTS.effectMinutes),
-        lapSeconds: atLeast(1, saved.lapSeconds, DEFAULTS.lapSeconds),
+        lapSeconds,
         titleColor: saved.titleColor,
+        /** Speed under full CPU load, relative to when idle. */
+        maxSpeed: saved.followCpu ? Math.max(1, lapSeconds / fastLapSeconds) : 1,
     }
 }
 

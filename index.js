@@ -6,9 +6,10 @@ const { SettingsTabProvider } = require('tabby-settings')
 const { startClock, setClock } = require('./clock')
 const { NeonTabsConfigProvider, readOptions } = require('./config')
 const { NeonTabsSettingsTabComponent, NeonTabsSettingsTabProvider } = require('./settings')
+const { setMaxSpeed, startSpeed } = require('./speed')
 const { createStyle } = require('./style')
 
-/** Tabby plugin entry: builds the tab effects' style from the settings and starts the clock. */
+/** Tabby plugin entry: builds the tab effects' style from the settings and starts the clock and the speed control. */
 class NeonTabsModule {
     static ctorParameters = () => [{ type: ConfigService }]
 
@@ -18,7 +19,8 @@ class NeonTabsModule {
         document.head.append(style)
         let applied = ''
         const apply = () => {
-            const { names, ...options } = readOptions(config.store.neonTabs)
+            const { names, maxSpeed, ...options } = readOptions(config.store.neonTabs)
+            setMaxSpeed(maxSpeed)
             // Fires on any Tabby setting; rebuild only when one of ours changed
             const key = JSON.stringify([names, options])
             if (key === applied) { return }
@@ -29,6 +31,7 @@ class NeonTabsModule {
         config.ready$.subscribe(() => {
             apply()
             startClock()
+            startSpeed()
         })
         config.changed$.subscribe(apply)
     }

@@ -53,6 +53,14 @@ Component({
         <input class="form-control" type="number" min="1" step="0.5" [(ngModel)]="cfg.lapSeconds" (ngModelChange)="save()">
     </div>
     <div class="form-line">
+        <div class="header"><div class="title">Speed follows CPU usage</div><div class="description">The busier the computer, the faster, from the time per lap above when idle to the fastest one below. The clock keeps its speed</div></div>
+        <toggle [(ngModel)]="cfg.followCpu" (ngModelChange)="save()"></toggle>
+    </div>
+    <div class="form-line" *ngIf="cfg.followCpu">
+        <div class="header"><div class="title">Fastest time per lap (seconds)</div><div class="description">Under full CPU load, minimum 1.5</div></div>
+        <input class="form-control" type="number" min="1.5" step="0.1" [(ngModel)]="cfg.fastLapSeconds" (ngModelChange)="save()">
+    </div>
+    <div class="form-line">
         <div class="header"><div class="title">Color the title</div><div class="description">When off, the title stays white; the clock is always colored</div></div>
         <toggle [(ngModel)]="cfg.titleColor" (ngModelChange)="save()"></toggle>
     </div>
