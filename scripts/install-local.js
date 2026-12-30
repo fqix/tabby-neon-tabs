@@ -1,4 +1,4 @@
-// Copy the plugin into Tabby's user plugins directory.
+// Copy the built plugin into Tabby's user plugins directory.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -13,7 +13,6 @@ const dest = path.join(userData, 'plugins', 'node_modules', 'tabby-neon-tabs')
 
 fs.rmSync(dest, { recursive: true, force: true })
 fs.mkdirSync(dest, { recursive: true })
-for (const file of ['package.json', ...fs.readdirSync(root).filter(name => name.endsWith('.js'))]) {
-    fs.copyFileSync(path.join(root, file), path.join(dest, file))
-}
+fs.copyFileSync(path.join(root, 'package.json'), path.join(dest, 'package.json'))
+fs.cpSync(path.join(root, 'dist'), path.join(dest, 'dist'), { recursive: true })
 console.log(`Installed to ${dest}\nRestart Tabby to load it.`)

@@ -1,34 +1,56 @@
-const { Injectable } = require('@angular/core')
-const { ConfigProvider } = require('tabby-core')
-const { EFFECTS } = require('./effects')
+import { Injectable } from '@angular/core'
+import { ConfigProvider } from 'tabby-core'
+import { EFFECTS } from './effects'
 
-const DEFAULTS = {
-    enabled: true,
+/** The settings as saved under `neonTabs`. */
+export interface NeonTabsConfig {
+    enabled: boolean
     /** `order` or `random` for a rotation, or the name of the only effect to show. */
-    mode: 'order',
+    mode: string
     /** Effects in the rotation. */
-    effects: Object.fromEntries(Object.keys(EFFECTS).map(name => [name, true])),
+    effects: Record<string, boolean>
     /** Minutes each effect lasts. */
-    effectMinutes: 5,
+    effectMinutes: number
     /** Seconds per lap, which is also how often the color changes. */
-    lapSeconds: 2.5,
+    lapSeconds: number
     /** Run faster the busier the CPU is, except for the clock: from `lapSeconds` per lap when idle to `fastLapSeconds` under full load. */
+    followCpu: boolean
+    fastLapSeconds: number
+    /** Color the title along with the effect. */
+    titleColor: boolean
+}
+
+export interface Options {
+    names: string[]
+    random: boolean
+    effectMinutes: number
+    lapSeconds: number
+    titleColor: boolean
+    /** Speed under full CPU load, relative to when idle. */
+    maxSpeed: number
+}
+
+const DEFAULTS: NeonTabsConfig = {
+    enabled: true,
+    mode: 'order',
+    effects: Object.fromEntries(Object.keys(EFFECTS).map(name => [name, true])),
+    effectMinutes: 5,
+    lapSeconds: 2.5,
     followCpu: true,
     fastLapSeconds: 1.8,
-    /** Color the title along with the effect. */
     titleColor: true,
 }
 
-class NeonTabsConfigProvider extends ConfigProvider {
+@Injectable()
+export class NeonTabsConfigProvider extends ConfigProvider {
     defaults = { neonTabs: DEFAULTS }
 }
-Injectable()(NeonTabsConfigProvider)
 
 /** Number inputs can be cleared or set too low: use the default when empty, the minimum when too low. */
-const atLeast = (min, value, fallback) => Math.max(min, Number(value) || fallback)
+const atLeast = (min: number, value: unknown, fallback: number): number => Math.max(min, Number(value) || fallback)
 
 /** The saved settings as ready-to-use values; `names` lists the effects to show. */
-function readOptions (saved) {
+export function readOptions (saved: NeonTabsConfig): Options {
     const lapSeconds = atLeast(1, saved.lapSeconds, DEFAULTS.lapSeconds)
     const fastLapSeconds = atLeast(1.5, saved.fastLapSeconds, DEFAULTS.fastLapSeconds)
     const all = Object.keys(EFFECTS)
@@ -38,9 +60,6 @@ function readOptions (saved) {
         effectMinutes: atLeast(1, saved.effectMinutes, DEFAULTS.effectMinutes),
         lapSeconds,
         titleColor: saved.titleColor,
-        /** Speed under full CPU load, relative to when idle. */
         maxSpeed: saved.followCpu ? Math.max(1, lapSeconds / fastLapSeconds) : 1,
     }
 }
-
-module.exports = { NeonTabsConfigProvider, readOptions }

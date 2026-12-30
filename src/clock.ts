@@ -1,5 +1,5 @@
-// While it's the clock's turn, draws a seven-segment clock over the active tab's title; style.js hides the title, places and colors the clock.
-const { currentEffect } = require('./rotation')
+// While it's the clock's turn, draws a seven-segment clock over the active tab's title; style.ts hides the title, places and colors the clock.
+import { currentEffect } from './rotation'
 
 const SCRAMBLE_MS = 1600
 const SCRAMBLE_STEP_MS = 60
@@ -23,14 +23,20 @@ const SEGMENTS = [
 const COLON = ['M0 5h2v2H0Z', 'M0 11h2v2H0Z']
 
 const NS = 'http://www.w3.org/2000/svg'
-const add = (parent, tag, attributes) => {
+const add = <K extends keyof SVGElementTagNameMap>(parent: SVGElement, tag: K, attributes: Record<string, string | number>): SVGElementTagNameMap[K] => {
     const el = parent.appendChild(document.createElementNS(NS, tag))
-    for (const [name, value] of Object.entries(attributes)) { el.setAttribute(name, value) }
+    for (const [name, value] of Object.entries(attributes)) { el.setAttribute(name, value as string) }
     return el
 }
 
+interface Display {
+    layers: SVGSVGElement[]
+    cells: { paths: SVGPathElement[], right: number }[]
+    comet: SVGGElement[]
+}
+
 /** All segments of hh:mm:ss, plus the comet. `cells` holds each character's segments and right edge; the comet's head is on its own layer, above the color band, to stay white. */
-function createDisplay () {
+function createDisplay (): Display {
     const [svg, headLayer] = [0, 1].map(() => {
         const el = document.createElementNS(NS, 'svg')
         el.setAttribute('viewBox', '0 0 94 18')
@@ -50,31 +56,31 @@ function createDisplay () {
 }
 
 /** The active tab's title element, or null when it isn't the clock's turn. */
-function clockTitle () {
+function clockTitle (): Element | null {
     const tab = document.querySelector('tab-header.active')
     return tab && currentEffect(tab) === 'clock' ? tab.querySelector('.name') : null
 }
 
 const display = createDisplay()
-let shown = null
+let shown: Element | null = null
 let scrambleFrom = -Infinity
 let sweeping = false
 let noiseAt = 0
 
 /** Draw `text`; `settled` tells whether a character has settled. The segments of the others flicker at random. */
-function draw (text, settled) {
+function draw (text: string, settled: (i: number, right: number) => boolean): void {
     const now = performance.now()
     const noise = now - noiseAt >= SCRAMBLE_STEP_MS - 5
     if (noise) { noiseAt = now }
     display.cells.forEach(({ paths, right }, i) => {
         const done = settled(i, right)
         if (!done && !noise) { return }
-        const lit = text[i] === ':' ? '11' : LIT[text[i]]
-        paths.forEach((path, k) => path.setAttribute('opacity', (done ? lit[k] === '1' : Math.random() < 0.5) ? 1 : 0.1))
+        const lit = text[i] === ':' ? '11' : LIT[+text[i]]
+        paths.forEach((path, k) => path.setAttribute('opacity', (done ? lit[k] === '1' : Math.random() < 0.5) ? '1' : '0.1'))
     })
 }
 
-function tick () {
+function tick (): void {
     const title = clockTitle()
     const entered = title !== shown
     if (entered) {
@@ -111,4 +117,4 @@ function tick () {
     }
 }
 
-module.exports = { startClock: tick }
+export { tick as startClock }

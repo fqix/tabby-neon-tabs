@@ -1,35 +1,10 @@
-const { Component, Injectable } = require('@angular/core')
-const { ConfigService } = require('tabby-core')
-const { SettingsTabProvider } = require('tabby-settings')
-const { readOptions } = require('./config')
-const { nextEffect } = require('./rotation')
+import { Component, Injectable } from '@angular/core'
+import { ConfigService } from 'tabby-core'
+import { SettingsTabProvider } from 'tabby-settings'
+import { NeonTabsConfig, Options, readOptions } from './config'
+import { nextEffect } from './rotation'
 
-class NeonTabsSettingsTabComponent {
-    static ctorParameters = () => [{ type: ConfigService }]
-
-    effects = [
-        ['comet', 'Comet', 'Runs along the edge of the tab, trailing particles'],
-        ['twins', 'Twin comets', 'Two comets running in opposite directions'],
-        ['rain', 'Rain', 'Drops falling and splashing at the bottom'],
-        ['equalizer', 'Equalizer', 'Bars bouncing at the bottom'],
-        ['runner', 'Pixel runner', 'A little hero jumping over obstacles and collecting coins, in place of the title'],
-        ['fight', 'Sword fight', 'A swordsman taking on a crowd of stick figures, in place of the title'],
-        ['clock', 'Clock', 'Replaces the title with a seven-segment clock that scrambles every 10 seconds; a comet sweeps by on the full minute'],
-    ]
-
-    constructor (config) { this.config = config }
-
-    get cfg () { return this.config.store.neonTabs }
-
-    get isRotating () { return !this.effects.some(([name]) => name === this.cfg.mode) }
-
-    get options () { return readOptions(this.cfg) }
-
-    save () { void this.config.save() }
-
-    next () { nextEffect(this.options.effectMinutes * 60000) }
-}
-Component({
+@Component({
     host: { class: 'content-box' },
     template: `
 <h3>Neon Tabs</h3>
@@ -80,15 +55,36 @@ Component({
     </div>
 </ng-container>
 `,
-})(NeonTabsSettingsTabComponent)
+})
+export class NeonTabsSettingsTabComponent {
+    effects = [
+        ['comet', 'Comet', 'Runs along the edge of the tab, trailing particles'],
+        ['twins', 'Twin comets', 'Two comets running in opposite directions'],
+        ['rain', 'Rain', 'Drops falling and splashing at the bottom'],
+        ['equalizer', 'Equalizer', 'Bars bouncing at the bottom'],
+        ['runner', 'Pixel runner', 'A little hero jumping over obstacles and collecting coins, in place of the title'],
+        ['fight', 'Sword fight', 'A swordsman taking on a crowd of stick figures, in place of the title'],
+        ['clock', 'Clock', 'Replaces the title with a seven-segment clock that scrambles every 10 seconds; a comet sweeps by on the full minute'],
+    ]
 
-class NeonTabsSettingsTabProvider extends SettingsTabProvider {
+    constructor (private config: ConfigService) { }
+
+    get cfg (): NeonTabsConfig { return this.config.store.neonTabs }
+
+    get isRotating (): boolean { return !this.effects.some(([name]) => name === this.cfg.mode) }
+
+    get options (): Options { return readOptions(this.cfg) }
+
+    save (): void { void this.config.save() }
+
+    next (): void { nextEffect(this.options.effectMinutes * 60000) }
+}
+
+@Injectable()
+export class NeonTabsSettingsTabProvider extends SettingsTabProvider {
     id = 'neon-tabs'
     icon = 'magic'
     title = 'Neon Tabs'
 
-    getComponentType () { return NeonTabsSettingsTabComponent }
+    getComponentType (): any { return NeonTabsSettingsTabComponent }
 }
-Injectable()(NeonTabsSettingsTabProvider)
-
-module.exports = { NeonTabsSettingsTabComponent, NeonTabsSettingsTabProvider }

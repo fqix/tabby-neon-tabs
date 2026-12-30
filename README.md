@@ -38,17 +38,21 @@ Settings → **Neon Tabs**. Changes apply immediately and are stored under `neon
 ## Development
 
 ```bash
-npm run install-local  # copy into Tabby's plugins dir (macOS / Linux / Windows)
+npm install --legacy-peer-deps  # the peer dependencies of Tabby's packages conflict
+npm run build          # tsc -> dist/
+npm run install-local  # build and copy into Tabby's plugins dir (macOS / Linux / Windows)
 ```
 
-Then restart Tabby. There are no dependencies, so `npm install` isn't needed.
+Then restart Tabby.
 
-- `style.js`: the colors (`COLORS`) and the style
-- `effects.js`: the effects. Add new ones to `EFFECTS`, in rotation order, and give them a name in `settings.js`. An effect returns one film for a lap, or a list of films to play a different one on each lap, which are kept in a strip of their own. To hide the title, add the effect to the rule in `style.js`
-- `clock.js`: the seven-segment clock
-- `speed.js`: follows the CPU usage
+The sources are in `src`:
 
-The background is `BACKGROUND` in `effects.js`.
+- `style.ts`: the colors (`COLORS`) and the style
+- `effects.ts`: the effects. Add new ones to `EFFECTS`, in rotation order, and give them a name in `settings.ts`. An effect returns one film for a lap, or a list of films to play a different one on each lap, which are kept in a strip of their own. To hide the title, add the effect to the rule in `style.ts`
+- `clock.ts`: the seven-segment clock
+- `speed.ts`: follows the CPU usage
+
+The background is `BACKGROUND` in `effects.ts`.
 
 ## License
 

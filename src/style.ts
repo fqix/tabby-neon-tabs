@@ -1,4 +1,5 @@
-const { BACKGROUND, FRAMES, EFFECTS, range } = require('./effects')
+import { Options } from './config'
+import { BACKGROUND, EFFECTS, FRAMES, range } from './effects'
 
 /** One color per lap. */
 const COLORS = ['#00e5ff', '#ff3dac', '#ffe14d', '#4df0b4', '#5c9dff', '#b57bff']
@@ -8,22 +9,24 @@ const TAB = `${TABS}.active`
 const SHOW = '.current-tab-indicator::before'
 const SHOW_LONG = '.current-tab-indicator::after'
 
+type StyleOptions = Pick<Options, 'effectMinutes' | 'lapSeconds' | 'titleColor'> & { turns?: string[] }
+
 /** `names` are the effects to show, at least one, and `turns` the order they take turns in; `lapSeconds` is the time per lap, which is also how often the color changes. */
-function createStyle (names, { turns = names, effectMinutes, lapSeconds, titleColor }) {
+export function createStyle (names: string[], { turns = names, effectMinutes, lapSeconds, titleColor }: StyleOptions): string {
     const effects = names.map(name => ({ name, films: [EFFECTS[name]()].flat() }))
     // Effects with several laps have a strip of their own, as a longer strip costs more to draw; their place in the first one is empty
     const long = effects.filter(({ films }) => films.length > 1)
     const laps = Math.max(1, ...long.map(({ films }) => films.length))
     /** Escapes only what a quoted URL can't hold, as the films are long. */
-    const url = svg => `url("data:image/svg+xml,${svg.replaceAll('"', "'").replace(/[%#]/g, encodeURIComponent)}")`
+    const url = (svg: string): string => `url("data:image/svg+xml,${svg.replaceAll('"', "'").replace(/[%#]/g, encodeURIComponent)}")`
     /** Background with the films from top to bottom. */
-    const strip = films => films.map((svg, i) =>
+    const strip = (films: (string | false)[]): string => films.map((svg, i) =>
         svg && `${url(svg)} 0 ${i && 100 * i / (films.length - 1)}% / 100% ${100 / films.length}% no-repeat`).filter(Boolean).join(', ') || 'none'
-    const band = colors => `linear-gradient(${colors.map((c, i) => `${c} ${100 * i / colors.length}% ${100 * (i + 1) / colors.length}%`).join(', ')})`
+    const band = (colors: string[]): string => `linear-gradient(${colors.map((c, i) => `${c} ${100 * i / colors.length}% ${100 * (i + 1) / colors.length}%`).join(', ')})`
     const color = `neon-color ${lapSeconds * COLORS.length}s steps(${COLORS.length}) var(--lap, 0s) infinite`
     const show = `${effectMinutes * 60 * turns.length}s step-end infinite`
-    const showKeyframes = place => turns.map((name, i) => `${100 * i / turns.length}% { translate: ${place(name)}; }`).join(' ')
-    const height = count => `${100 * FRAMES * count}%`
+    const showKeyframes = (place: (name: string) => string): string => turns.map((name, i) => `${100 * i / turns.length}% { translate: ${place(name)}; }`).join(' ')
+    const height = (count: number): string => `${100 * FRAMES * count}%`
     const longHeight = height(laps * (long.length || 1))
 
     // Animations only move things, so the GPU composites them; animating colors or custom properties doubles the CPU usage.
@@ -92,5 +95,3 @@ ${TAB}:hover .name[data-clock] { right: 64px; }
 body.no-animations tab-header.active::before, body.no-animations tab-header ${SHOW}, body.no-animations tab-header ${SHOW_LONG}, body.no-animations tab-header.active .name::after { content: none !important; }
 `
 }
-
-module.exports = { createStyle }

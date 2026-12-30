@@ -20,15 +20,29 @@
     "effects",
     "clock"
   ],
-  "main": "index.js",
+  "main": "dist/index.js",
   "files": [
-    "*.js"
+    "dist"
   ],
   "scripts": {
-    "install-local": "node scripts/install-local.js"
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p .",
+    "watch": "tsc -p . --watch",
+    "install-local": "npm run build && node scripts/install-local.js",
+    "prepublishOnly": "npm run build"
   },
   "author": "fengqi",
   "license": "MIT",
+  "devDependencies": {
+    "@angular/common": "^15.2.10",
+    "@angular/core": "^15.2.0",
+    "@angular/forms": "^15.2.10",
+    "@types/node": "^20.0.0",
+    "rxjs": "^7.8.0",
+    "tabby-core": "^1.0.231-nightly.0",
+    "tabby-settings": "^1.0.231-nightly.0",
+    "typescript": "~5.4.0"
+  },
   "publishConfig": {
     "access": "public"
   }
