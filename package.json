@@ -1,14 +1,32 @@
 {
   "name": "tabby-neon-tabs",
   "version": "0.1.0",
-  "private": true,
   "description": "Neon effects for the active Tabby tab: comet, twin comets, rain, equalizer and a seven-segment clock, in rotation",
-  "keywords": ["tabby-plugin"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fqix/tabby-neon-tabs.git"
+  },
+  "homepage": "https://github.com/fqix/tabby-neon-tabs#readme",
+  "bugs": {
+    "url": "https://github.com/fqix/tabby-neon-tabs/issues"
+  },
+  "keywords": [
+    "tabby-plugin",
+    "tabs",
+    "neon",
+    "effects",
+    "clock"
+  ],
   "main": "index.js",
-  "files": ["*.js"],
+  "files": [
+    "*.js"
+  ],
   "scripts": {
     "install-local": "node scripts/install-local.js"
   },
   "author": "fengqi",
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

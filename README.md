@@ -12,6 +12,12 @@ Neon effects for the active [Tabby](https://tabby.sh) tab. By default the effect
 
 Turning off **Enable animations** in Tabby's settings stops the effects too.
 
+## Install
+
+In Tabby: Settings → Plugins → search for `neon-tabs` → Install, then restart Tabby.
+
+The effects are made for dark color schemes: the active tab always gets a dark background (`#0d0b1a`).
+
 ## Settings
 
 Settings → **Neon Tabs**. Changes apply immediately and are stored under `neonTabs` in Tabby's `config.yaml`:
@@ -26,19 +32,21 @@ Settings → **Neon Tabs**. Changes apply immediately and are stored under `neon
 | `fastLapSeconds` | `1.8` | Seconds per lap under full CPU load, at least 1.5 |
 | `titleColor` | `true` | Color the title along with the effect |
 
-## Install from source
+## Development
 
 ```bash
-npm run install-local
+npm run install-local  # copy into Tabby's plugins dir (macOS / Linux / Windows)
 ```
 
 Then restart Tabby. There are no dependencies, so `npm install` isn't needed.
-
-## Development
 
 - `style.js`: the colors (`COLORS`) and the style
 - `effects.js`: the effects. Add new ones to `EFFECTS`, before `clock`, and give them a name in `settings.js`
 - `clock.js`: the seven-segment clock
 - `speed.js`: follows the CPU usage
 
-The effects have a fixed background, `#0d0b1a` (`BACKGROUND` in `effects.js`); change it along with the terminal color scheme.
+The background is `BACKGROUND` in `effects.js`.
+
+## License
+
+MIT
