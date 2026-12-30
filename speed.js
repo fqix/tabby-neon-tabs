@@ -1,5 +1,5 @@
 const os = require('os')
-const { isClockTurn } = require('./clock')
+const { currentEffect } = require('./rotation')
 
 const SAMPLE_MS = 1000
 
@@ -26,10 +26,10 @@ function update () {
 
     const tab = document.querySelector('tab-header.active')
     if (!tab) { return }
-    const speed = isClockTurn(tab) ? 1 : 1 + (maxSpeed - 1) * load
+    const speed = currentEffect(tab) === 'clock' ? 1 : 1 + (maxSpeed - 1) * load
     // The film and the colors change speed together, so that the color still changes at the start of a lap. The rotation keeps its own time.
     for (const animation of tab.getAnimations({ subtree: true })) {
-        if (['neon-film', 'neon-color'].includes(animation.animationName)) {
+        if (['neon-film', 'neon-film-long', 'neon-color'].includes(animation.animationName)) {
             animation.playbackRate = speed
         }
     }

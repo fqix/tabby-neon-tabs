@@ -1,5 +1,5 @@
 // While it's the clock's turn, draws a seven-segment clock over the active tab's title; style.js hides the title, places and colors the clock.
-const { showAnimation } = require('./rotation')
+const { currentEffect } = require('./rotation')
 
 const SCRAMBLE_MS = 1600
 const SCRAMBLE_STEP_MS = 60
@@ -49,19 +49,12 @@ function createDisplay () {
     return { layers: [svg, headLayer], cells, comet }
 }
 
-function isClockTurn (tab) {
-    const show = showAnimation(tab)
-    return !!show && show.effect.getComputedTiming().progress >= clockFrom
-}
-
 /** The active tab's title element, or null when it isn't the clock's turn. */
 function clockTitle () {
     const tab = document.querySelector('tab-header.active')
-    return tab && isClockTurn(tab) ? tab.querySelector('.name') : null
+    return tab && currentEffect(tab) === 'clock' ? tab.querySelector('.name') : null
 }
 
-/** Progress of the rotation at which the clock's turn starts; never while the clock is off. */
-let clockFrom = Infinity
 const display = createDisplay()
 let shown = null
 let scrambleFrom = -Infinity
@@ -118,7 +111,4 @@ function tick () {
     }
 }
 
-/** The clock comes last, so it takes the last share of the rotation. */
-const setClock = names => { clockFrom = names.includes('clock') ? 1 - 1 / names.length : Infinity }
-
-module.exports = { startClock: tick, setClock, isClockTurn }
+module.exports = { startClock: tick }

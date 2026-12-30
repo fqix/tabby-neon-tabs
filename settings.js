@@ -12,12 +12,16 @@ class NeonTabsSettingsTabComponent {
         ['twins', 'Twin comets', 'Two comets running in opposite directions'],
         ['rain', 'Rain', 'Drops falling and splashing at the bottom'],
         ['equalizer', 'Equalizer', 'Bars bouncing at the bottom'],
+        ['runner', 'Pixel runner', 'A little hero jumping over obstacles and collecting coins, in place of the title'],
+        ['fight', 'Sword fight', 'A swordsman taking on a crowd of stick figures, in place of the title'],
         ['clock', 'Clock', 'Replaces the title with a seven-segment clock that scrambles every 10 seconds; a comet sweeps by on the full minute'],
     ]
 
     constructor (config) { this.config = config }
 
     get cfg () { return this.config.store.neonTabs }
+
+    get isRotating () { return !this.effects.some(([name]) => name === this.cfg.mode) }
 
     get options () { return readOptions(this.cfg) }
 
@@ -37,13 +41,23 @@ Component({
 
 <ng-container *ngIf="cfg.enabled">
     <h3 class="mt-4">Effects</h3>
-    <div class="form-line" *ngFor="let e of effects">
-        <div class="header"><div class="title">{{ e[1] }}</div><div class="description">{{ e[2] }}</div></div>
-        <toggle [(ngModel)]="cfg.effects[e[0]]" (ngModelChange)="save()"></toggle>
+    <div class="form-line">
+        <div class="header"><div class="title">Show</div><div class="description">Take turns, or always the same effect</div></div>
+        <select class="form-control" [(ngModel)]="cfg.mode" (ngModelChange)="save()">
+            <option value="order">Take turns in order</option>
+            <option value="random">Take turns at random</option>
+            <option *ngFor="let e of effects" [value]="e[0]">{{ e[1] }}</option>
+        </select>
     </div>
+    <ng-container *ngIf="isRotating">
+        <div class="form-line" *ngFor="let e of effects">
+            <div class="header"><div class="title">{{ e[1] }}</div><div class="description">{{ e[2] }}</div></div>
+            <toggle [(ngModel)]="cfg.effects[e[0]]" (ngModelChange)="save()"></toggle>
+        </div>
+    </ng-container>
 
     <h3 class="mt-4">Timing and color</h3>
-    <div class="form-line">
+    <div class="form-line" *ngIf="isRotating">
         <div class="header"><div class="title">Time per effect (minutes)</div><div class="description">The next effect follows automatically</div></div>
         <input class="form-control" type="number" min="1" [(ngModel)]="cfg.effectMinutes" (ngModelChange)="save()">
         <button class="btn btn-secondary ms-3" [disabled]="options.names.length < 2" (click)="next()">Next effect</button>

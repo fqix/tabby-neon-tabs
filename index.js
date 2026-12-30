@@ -3,8 +3,9 @@ const { CommonModule } = require('@angular/common')
 const { FormsModule } = require('@angular/forms')
 const { default: TabbyCoreModule, ConfigProvider, ConfigService } = require('tabby-core')
 const { SettingsTabProvider } = require('tabby-settings')
-const { startClock, setClock } = require('./clock')
+const { startClock } = require('./clock')
 const { NeonTabsConfigProvider, readOptions } = require('./config')
+const { planTurns, startMarking, startShuffling } = require('./rotation')
 const { NeonTabsSettingsTabComponent, NeonTabsSettingsTabProvider } = require('./settings')
 const { setMaxSpeed, startSpeed } = require('./speed')
 const { createStyle } = require('./style')
@@ -19,19 +20,21 @@ class NeonTabsModule {
         document.head.append(style)
         let applied = ''
         const apply = () => {
-            const { names, maxSpeed, ...options } = readOptions(config.store.neonTabs)
+            const { names, random, maxSpeed, ...options } = readOptions(config.store.neonTabs)
             setMaxSpeed(maxSpeed)
             // Fires on any Tabby setting; rebuild only when one of ours changed
-            const key = JSON.stringify([names, options])
+            const key = JSON.stringify([names, random, options])
             if (key === applied) { return }
             applied = key
-            style.textContent = names.length ? createStyle(names, options) : ''
-            setClock(names)
+            const turns = planTurns(names, random)
+            style.textContent = names.length ? createStyle(names, { ...options, turns }) : ''
         }
         config.ready$.subscribe(() => {
             apply()
             startClock()
             startSpeed()
+            startMarking()
+            startShuffling()
         })
         config.changed$.subscribe(apply)
     }

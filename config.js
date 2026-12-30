@@ -4,6 +4,8 @@ const { EFFECTS } = require('./effects')
 
 const DEFAULTS = {
     enabled: true,
+    /** `order` or `random` for a rotation, or the name of the only effect to show. */
+    mode: 'order',
     /** Effects in the rotation. */
     effects: Object.fromEntries(Object.keys(EFFECTS).map(name => [name, true])),
     /** Minutes each effect lasts. */
@@ -25,12 +27,14 @@ Injectable()(NeonTabsConfigProvider)
 /** Number inputs can be cleared or set too low: use the default when empty, the minimum when too low. */
 const atLeast = (min, value, fallback) => Math.max(min, Number(value) || fallback)
 
-/** The saved settings as ready-to-use values; `names` lists the enabled effects in rotation order. */
+/** The saved settings as ready-to-use values; `names` lists the effects to show. */
 function readOptions (saved) {
     const lapSeconds = atLeast(1, saved.lapSeconds, DEFAULTS.lapSeconds)
     const fastLapSeconds = atLeast(1.5, saved.fastLapSeconds, DEFAULTS.fastLapSeconds)
+    const all = Object.keys(EFFECTS)
     return {
-        names: saved.enabled ? Object.keys(EFFECTS).filter(name => saved.effects[name]) : [],
+        names: !saved.enabled ? [] : all.includes(saved.mode) ? [saved.mode] : all.filter(name => saved.effects[name]),
+        random: saved.mode === 'random',
         effectMinutes: atLeast(1, saved.effectMinutes, DEFAULTS.effectMinutes),
         lapSeconds,
         titleColor: saved.titleColor,
